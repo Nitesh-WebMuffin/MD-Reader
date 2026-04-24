@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markdown Viewer + Reader</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div
+      class="app-shell"
+      data-drawer="none"
+      data-library-loaded="false"
+      data-setup-collapsed="false"
+    >
+      <main class="workspace-layout">
+        <section class="reader-shell">
+          <div class="reader-chrome">
+            <div class="reader-context">
+              <p class="reader-context-label">Reading view</p>
+              <strong id="reader-context-title">Ready for Markdown</strong>
+              <p id="reader-context-detail" class="reader-context-detail">
+                Import files to begin reading in a focused full-screen view.
+              </p>
+            </div>
+          </div>
+
+          <div class="reader-workspace">
+            <div id="reader-scroll" class="reader-scroll">
+              <div id="empty-state" class="empty-state">
+                <h2>Ready for Markdown</h2>
+                <p>
+                  Use <strong>Add Files</strong> or <strong>Add Folder</strong> to build a
+                  combined reading queue.
+                </p>
+                <p>
+                  The reader now stays on the left while setup and playback controls live
+                  in the right column with no overlap.
+                </p>
+              </div>
+
+              <div id="reader-content" class="reader-content" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <header class="setup-tray">
+            <div class="setup-summary">
+              <div class="setup-summary-copy">
+                <p class="eyebrow">Local markdown studio</p>
+                <h1>Markdown Viewer + Reader</h1>
+                <p id="tray-summary" class="tray-summary">
+                  Load markdown files or folders to create a focused reading view.
+                </p>
+              </div>
+
+              <div class="setup-summary-actions">
+                <button
+                  id="setup-toggle-btn"
+                  class="button ghost"
+                  type="button"
+                  hidden
+                >
+                  Manage Library
+                </button>
+              </div>
+            </div>
+
+            <div id="setup-panel" class="setup-panel">
+              <div class="setup-actions">
+                <button id="add-files-btn" class="button primary" type="button">
+                  Add Files
+                </button>
+                <button id="add-folder-btn" class="button primary" type="button">
+                  Add Folder
+                </button>
+                <button id="clear-library-btn" class="button ghost" type="button">
+                  Clear Library
+                </button>
+                <button
+                  id="theme-toggle-btn"
+                  class="button ghost"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Dark Mode
+                </button>
+              </div>
+
+              <div class="setup-settings">
+                <label class="field">
+                  <span>Voice</span>
+                  <select id="voice-select" aria-label="Voice selection"></select>
+                </label>
+              </div>
+
+              <div class="setup-status">
+                <p id="library-status">Add markdown files or a folder to begin.</p>
+                <p id="voice-status">Waiting for browser voices...</p>
+              </div>
+            </div>
+
+            <input
+              id="file-input"
+              type="file"
+              accept=".md,.markdown,text/markdown"
+              multiple
+              hidden
+            />
+            <input id="folder-input" type="file" multiple webkitdirectory directory hidden />
+          </header>
+
+          <section id="transport-bar" class="transport-bar" data-state="idle">
+            <div class="transport-nav">
+              <button id="library-drawer-btn" class="button ghost" type="button">
+                Library
+              </button>
+              <button id="sections-drawer-btn" class="button ghost" type="button">
+                Sections
+              </button>
+              <button
+                id="download-combined-btn"
+                class="button primary download-button"
+                type="button"
+              >
+                Download Combined MD
+              </button>
+            </div>
+
+            <div class="transport-meta">
+              <div class="status-chips">
+                <article class="status-chip status-chip-status">
+                  <span class="chip-label">Status</span>
+                  <strong id="transport-status">Ready</strong>
+                </article>
+                <article class="status-chip">
+                  <span class="chip-label">Voice</span>
+                  <strong id="transport-voice">Waiting...</strong>
+                </article>
+                <article class="status-chip">
+                  <span class="chip-label">Speed</span>
+                  <strong id="transport-rate">1.0x</strong>
+                </article>
+                <article class="status-chip status-chip-wide">
+                  <span class="chip-label">Position</span>
+                  <strong id="transport-position">0 / 0</strong>
+                  <small id="transport-position-detail" class="chip-detail">
+                    Pick a block or import files to begin.
+                  </small>
+                </article>
+              </div>
+
+              <div class="time-cards">
+                <article class="time-card">
+                  <span class="time-label">Total</span>
+                  <strong id="total-time">0s</strong>
+                </article>
+                <article class="time-card">
+                  <span class="time-label">Remaining</span>
+                  <strong id="remaining-time">0s</strong>
+                </article>
+                <article class="time-card">
+                  <span class="time-label">File Remaining</span>
+                  <strong id="file-time">0s</strong>
+                </article>
+              </div>
+            </div>
+
+            <div class="transport-controls">
+              <div class="transport-buttons" role="group" aria-label="Playback controls">
+                <button
+                  id="play-toggle-btn"
+                  class="button primary transport-primary"
+                  type="button"
+                >
+                  Play
+                </button>
+                <button id="prev-btn" class="button ghost" type="button">Prev Line</button>
+                <button id="next-btn" class="button ghost" type="button">Next Line</button>
+                <button id="next-section-btn" class="button ghost" type="button">
+                  Next Section
+                </button>
+                <button id="skip-btn" class="button ghost" type="button">Skip +10s</button>
+                <button id="stop-btn" class="button ghost" type="button">Stop</button>
+              </div>
+
+              <label class="field field-inline">
+                <span>Speed</span>
+                <div class="rate-control">
+                  <input
+                    id="rate-range"
+                    type="range"
+                    min="0.6"
+                    max="2.4"
+                    step="0.1"
+                    value="1"
+                  />
+                  <output id="rate-value" for="rate-range">1.0x</output>
+                </div>
+              </label>
+            </div>
+
+            <div class="drawer-stack">
+              <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+              <aside
+                id="library-drawer"
+                class="nav-drawer"
+                aria-label="Library drawer"
+                hidden
+              >
+                <div class="drawer-header">
+                  <div>
+                    <p class="eyebrow">Navigate</p>
+                    <h2>Library</h2>
+                  </div>
+                  <button
+                    id="close-library-drawer-btn"
+                    class="button ghost drawer-close"
+                    type="button"
+                  >
+                    Close
+                  </button>
+                </div>
+                <p class="drawer-subtitle">Files grouped by folder and sorted alphabetically.</p>
+                <nav id="library-nav" class="library-nav" aria-label="Library navigation"></nav>
+              </aside>
+
+              <aside
+                id="section-drawer"
+                class="nav-drawer"
+                aria-label="Section drawer"
+                hidden
+              >
+                <div class="drawer-header">
+                  <div>
+                    <p class="eyebrow">Jump</p>
+                    <h2>Sections</h2>
+                  </div>
+                  <button
+                    id="close-section-drawer-btn"
+                    class="button ghost drawer-close"
+                    type="button"
+                  >
+                    Close
+                  </button>
+                </div>
+                <p class="drawer-subtitle">Jump between markdown headings in reading order.</p>
+                <nav id="section-nav" class="section-nav" aria-label="Section navigation"></nav>
+              </aside>
+
+              <div id="drawer-empty-state" class="drawer-empty-state">
+                <h2>Navigation</h2>
+                <p>Open Library or Sections to browse the current reading queue.</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
